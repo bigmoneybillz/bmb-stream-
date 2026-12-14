@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMB Collective · Stream Report</title>
+<style>
+  :root{
+    --bg:#0e0d0b; --panel:#17150f; --line:#2c281e; --text:#f3eee2; --muted:#a39b86;
+    --gold:#d9b25f; --gold-2:#f0cf86; --good:#6fcf8e; --bad:#ec7a6a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+  header{text-align:center;margin-bottom:26px}
+  .crown{width:44px;height:30px;color:var(--gold)}
+  h1{margin:4px 0 2px;font-size:28px;letter-spacing:.14em;font-weight:800}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--muted);font-size:14px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  h2{margin:0 0 12px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+  input,select{width:100%;background:#0f0e0a;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:16px}
+  input:focus{outline:2px solid var(--gold);outline-offset:0;border-color:transparent}
+  .grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+  .full{grid-column:1/-1}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px}
+  .prod{display:grid;grid-template-columns:1fr 70px 110px 36px;gap:8px;align-items:end;margin-bottom:8px}
+  .prod .lbl{display:none}
+  .prod:first-child .lbl{display:block}
+  .x{background:none;border:1px solid var(--line);color:var(--muted);border-radius:9px;height:44px;cursor:pointer;font-size:18px}
+  .x:hover{color:var(--bad);border-color:var(--bad)}
+  .add{background:none;border:1px dashed var(--gold);color:var(--gold);border-radius:9px;padding:10px;width:100%;cursor:pointer;font-weight:600;margin-top:4px}
+  .money{position:relative}
+  .money::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .money input{padding-left:24px}
+  .totals{display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:15px}
+  .totals div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+  .totals .big{font-size:18px;font-weight:700;padding-top:8px;border-top:1px solid var(--line)}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .card{background:#0f0e0a;border:1px solid var(--line);border-radius:11px;padding:14px;text-align:center}
+  .card .t{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .card .v{font-size:24px;font-weight:800;color:var(--gold-2);font-variant-numeric:tabular-nums}
+  .neg{color:var(--bad)!important}
+  .pos{color:var(--good)}
+  button[type=submit]{width:100%;background:var(--gold);color:#1a1508;border:0;border-radius:11px;padding:15px;font-size:17px;font-weight:800;letter-spacing:.06em;cursor:pointer}
+  button[type=submit]:disabled{opacity:.55;cursor:wait}
+  .msg{margin-top:12px;text-align:center;font-size:14px}
+  .done{text-align:center;padding:40px 18px}
+  .done h2{font-size:20px;letter-spacing:.04em;text-transform:none;color:var(--text)}
+  .hidden{display:none}
+  @media (max-width:560px){
+    .grid{grid-template-columns:1fr}
+    .prod{grid-template-columns:1fr 60px 96px 36px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="crown" viewBox="0 0 44 30" fill="currentColor" aria-hidden="true">
+      <path d="M2 8l9 8 11-14 11 14 9-8-4 18H6z"/><rect x="6" y="27" width="32" height="3" rx="1"/>
+    </svg>
+    <h1>BMB <span>COLLECTIVE</span></h1>
+    <div class="sub">Streamer report · fill out after every eBay Live stream</div>
+  </header>
+
+  <!-- Netlify reads this form at deploy time. Every field it should keep must exist here in the HTML. -->
+  <form id="report" name="stream-report" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data">
+    <input type="hidden" name="form-name" value="stream-report">
+    <p class="hidden"><label>Leave blank <input name="bot-field"></label></p>
+
+    <!-- Hidden fields filled in by the script before sending -->
+    <input type="hidden" name="products">
+    <input type="hidden" name="product_cost_total">
+    <input type="hidden" name="profit">
+    <input type="hidden" name="streamer_share">
+    <input type="hidden" name="bmb_share">
+    <input type="hidden" name="submitted_at">
+
+    <section>
+      <h2>Stream info</h2>
+      <div class="grid">
+        <div>
+          <label for="streamer">Your name</label>
+          <input id="streamer" name="streamer_name" required autocomplete="name">
+        </div>
+        <div>
+          <label for="semail">Your email</label>
+          <input id="semail" name="streamer_email" type="email" required autocomplete="email">
+        </div>
+        <div>
+          <label for="date">Stream date</label>
+          <input id="date" name="stream_date" type="date" required>
+        </div>
+        <div>
+          <label for="title">Stream title / notes <span style="opacity:.6">(optional)</span></label>
+          <input id="title" name="stream_notes" placeholder="e.g. Surging Sparks MSRP drop">
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Product used on stream</h2>
+      <div id="rows"></div>
+      <button type="button" class="add" id="addRow">+ Add product</button>
+      <div class="hint">Enter what each item <b>cost us</b>, not what it sold for.</div>
+    </section>
+
+    <section>
+      <h2>Revenue</h2>
+      <div class="grid">
+        <div class="full">
+          <label for="revenue">Revenue after eBay fees and shipping</label>
+          <div class="money"><input id="revenue" name="revenue_net" type="number" step="0.01" min="0" inputmode="decimal" required placeholder="0.00"></div>
+          <div class="hint">eBay takes its 7% and processing fees out automatically. Enter what's left <b>after</b> you subtract shipping label costs.</div>
+        </div>
+        <div class="full">
+          <label for="proof">Screenshot of eBay payout / order summary <span style="opacity:.6">(optional)</span></label>
+          <input id="proof" name="payout_screenshot" type="file" accept="image/*,.pdf">
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Split (50 / 50)</h2>
+      <div class="totals">
+        <div>Revenue (net)</div><div id="tRev">$0.00</div>
+        <div>Product cost</div><div id="tCost">−$0.00</div>
+        <div class="big">Profit</div><div class="big" id="tProfit">$0.00</div>
+      </div>
+      <div class="split">
+        <div class="card"><div class="t">Streamer gets</div><div class="v" id="tStreamer">$0.00</div></div>
+        <div class="card"><div class="t">BMB keeps</div><div class="v" id="tBmb">$0.00</div></div>
+      </div>
+    </section>
+
+    <button type="submit" id="submitBtn">Submit stream report</button>
+    <div class="msg" id="msg"></div>
+  </form>
+
+  <section class="done hidden" id="done">
+    <h2>Report sent ✓</h2>
+    <p class="sub" id="doneText"></p>
+    <button type="button" class="add" onclick="location.reload()">Submit another stream</button>
+  </section>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const rows = $('#rows');
+  const fmt = n => (n < 0 ? '−$' : '$') + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+  const round2 = n => Math.round(n * 100) / 100;
+
+  // Default date = today (local)
+  const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  $('#date').value = d.toISOString().slice(0,10);
+
+  // Remember streamer name/email on this device
+  try {
+    $('#streamer').value = localStorage.getItem('bmb_name') || '';
+    $('#semail').value = localStorage.getItem('bmb_email') || '';
+  } catch(e){}
+
+  function addRow(){
+    const r = document.createElement('div');
+    r.className = 'prod';
+    r.innerHTML = `
+      <div><label class="lbl">Product</label><input class="p-name" placeholder="e.g. Prismatic Evolutions ETB" required></div>
+      <div><label class="lbl">Qty</label><input class="p-qty" type="number" min="1" step="1" value="1" inputmode="numeric" required></div>
+      <div><label class="lbl">Cost each</label><div class="money"><input class="p-cost" type="number" min="0" step="0.01" placeholder="0.00" inputmode="decimal" required></div></div>
+      <button type="button" class="x" aria-label="Remove product">×</button>`;
+    r.querySelector('.x').onclick = () => { if (rows.children.length > 1) { r.remove(); calc(); } };
+    rows.appendChild(r);
+    r.querySelector('.p-name').focus({preventScroll:true});
+  }
+
+  function getProducts(){
+    return [...rows.children].map(r => ({
+      name: r.querySelector('.p-name').value.trim(),
+      qty: Math.max(0, Math.round(num(r.querySelector('.p-qty').value))),
+      cost: num(r.querySelector('.p-cost').value)
+    })).filter(p => p.name || p.cost);
+  }
+
+  function calc(){
+    const prods = getProducts();
+    const cost = round2(prods.reduce((s,p) => s + p.qty * p.cost, 0));
+    const rev = round2(num($('#revenue').value));
+    const profit = round2(rev - cost);
+    // 50/50 on profit; if the stream loses money, streamer gets $0 and BMB eats the loss
+    const half = profit > 0 ? round2(profit / 2) : 0;
+    const bmb = round2(profit - half);
+    $('#tRev').textContent = fmt(rev);
+    $('#tCost').textContent = '−' + fmt(cost).replace('−','');
+    const tp = $('#tProfit');
+    tp.textContent = fmt(profit);
+    tp.className = 'big ' + (profit < 0 ? 'neg' : profit > 0 ? 'pos' : '');
+    $('#tStreamer').textContent = fmt(half);
+    $('#tBmb').textContent = fmt(bmb);
+    $('#tBmb').classList.toggle('neg', bmb < 0);
+    return {prods, cost, rev, profit, half, bmb};
+  }
+
+  $('#addRow').onclick = addRow;
+  document.addEventListener('input', calc);
+  addRow();
+
+  $('#report').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.target;
+    const {prods, cost, rev, profit, half, bmb} = calc();
+    if (!prods.length) { $('#msg').textContent = 'Add at least one product.'; return; }
+
+    // Flatten products into one readable text field for the email
+    form.products.value = prods.map(p =>
+      `${p.qty} × ${p.name} @ $${p.cost.toFixed(2)} = $${(p.qty*p.cost).toFixed(2)}`
+    ).join('\n');
+    form.product_cost_total.value = cost.toFixed(2);
+    form.profit.value = profit.toFixed(2);
+    form.streamer_share.value = half.toFixed(2);
+    form.bmb_share.value = bmb.toFixed(2);
+    form.submitted_at.value = new Date().toLocaleString('en-US', {timeZone:'America/New_York'}) + ' ET';
+
+    try {
+      localStorage.setItem('bmb_name', form.streamer_name.value);
+      localStorage.setItem('bmb_email', form.streamer_email.value);
+    } catch(e){}
+
+    const btn = $('#submitBtn');
+    btn.disabled = true; btn.textContent = 'Sending…'; $('#msg').textContent = '';
+    try {
+      // 1) Save the report for the payout dashboard
+      const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)).replace(/[^a-zA-Z0-9_-]/g, '');
+      const save = await fetch('/api/report', {
+        method:'POST', headers:{'content-type':'application/json'},
+        body: JSON.stringify({
+          id, name: form.streamer_name.value, email: form.streamer_email.value,
+          date: form.stream_date.value, notes: form.stream_notes.value,
+          products: prods, revenue: rev
+        })
+      });
+      if (!save.ok) throw new Error(save.status);
+      // 2) Send the Netlify form so you get the email (and the screenshot)
+      try { await fetch('/', { method:'POST', body:new FormData(form) }); } catch(e) {}
+      form.classList.add('hidden');
+      $('#doneText').textContent =
+        `${form.stream_date.value} · Profit ${fmt(profit)} · Your share ${fmt(half)}`;
+      $('#done').classList.remove('hidden');
+      window.scrollTo(0,0);
+    } catch(err){
+      $('#msg').innerHTML = '<span class="neg">Couldn\'t send — check your connection and try again.</span>';
+      btn.disabled = false; btn.textContent = 'Submit stream report';
+    }
+  });
+})();
+</script>
+</body>
+</html>

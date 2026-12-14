@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BMB Collective · Payouts</title>
+<style>
+  :root{
+    --bg:#0e0d0b; --panel:#17150f; --panel2:#0f0e0a; --line:#2c281e; --text:#f3eee2; --muted:#a39b86;
+    --gold:#d9b25f; --gold-2:#f0cf86; --good:#6fcf8e; --bad:#ec7a6a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .crown{width:36px;height:25px;color:var(--gold);flex:none}
+  h1{margin:0;font-size:20px;letter-spacing:.14em;font-weight:800}
+  h1 span{color:var(--gold)}
+  header .sp{flex:1}
+  .btn{background:none;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 12px;cursor:pointer;font-size:14px}
+  .btn:hover{border-color:var(--gold)}
+  .btn.gold{background:var(--gold);color:#1a1508;border-color:var(--gold);font-weight:800}
+  .btn.ghost{color:var(--muted)}
+  .weeknav{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  .weeknav .mid{flex:1;text-align:center}
+  .weeknav .pd{font-size:18px;font-weight:800}
+  .weeknav .rg{font-size:13px;color:var(--muted)}
+  .hero{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .stat .t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat.due .v{color:var(--gold-2)}
+  .alert{background:#2a1714;border:1px solid #5a2a22;color:#f7c2b8;border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .alert b{color:#fff}
+  .s{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+  .s.paid{opacity:.72}
+  .shead{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:14px 16px;cursor:pointer}
+  .nm{font-weight:700;font-size:16px}
+  .em{font-size:12px;color:var(--muted)}
+  .meta{font-size:13px;color:var(--muted);text-align:right}
+  .owe{font-size:24px;font-weight:800;color:var(--gold-2);font-variant-numeric:tabular-nums;text-align:right}
+  .paidtag{color:var(--good);font-weight:700;font-size:13px}
+  .actions{display:flex;gap:8px;justify-content:flex-end;padding:0 16px 14px;flex-wrap:wrap;align-items:center}
+  .detail{display:none;border-top:1px solid var(--line);background:var(--panel2)}
+  .s.open .detail{display:block}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .prods{white-space:pre-line;color:var(--muted);font-size:12px;margin-top:3px}
+  .neg{color:var(--bad)} .pos{color:var(--good)}
+  a{color:var(--gold-2)}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px;background:var(--panel);border:1px dashed var(--line);border-radius:14px}
+  .login{max-width:360px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+  .login input{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;font-size:16px;margin:14px 0 10px}
+  .login .btn{width:100%;padding:12px}
+  .err{color:var(--bad);font-size:13px;min-height:18px}
+  .hidden{display:none!important}
+  @media (max-width:620px){
+    .hero{grid-template-columns:1fr 1fr}
+    .hero .stat:first-child{grid-column:1/-1}
+    .shead{grid-template-columns:1fr auto}
+    .shead .meta{display:none}
+    .hide-sm{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <svg class="crown" viewBox="0 0 44 30" fill="currentColor" aria-hidden="true"><path d="M2 8l9 8 11-14 11 14 9-8-4 18H6z"/><rect x="6" y="27" width="32" height="3" rx="1"/></svg>
+  <h1 style="margin-top:6px">BMB <span>PAYOUTS</span></h1>
+  <form id="loginForm">
+    <input id="pw" type="password" placeholder="Access code" autocomplete="off" required>
+    <button class="btn gold" type="submit">Open</button>
+  </form>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div class="wrap hidden" id="app">
+  <header>
+    <svg class="crown" viewBox="0 0 44 30" fill="currentColor" aria-hidden="true"><path d="M2 8l9 8 11-14 11 14 9-8-4 18H6z"/><rect x="6" y="27" width="32" height="3" rx="1"/></svg>
+    <h1>BMB <span>PAYOUTS</span></h1>
+    <div class="sp"></div>
+    <button class="btn ghost" id="refresh">↻ Refresh</button>
+    <button class="btn ghost" id="logout">Lock</button>
+  </header>
+
+  <div class="alert hidden" id="backlog"></div>
+
+  <div class="weeknav">
+    <button class="btn" id="prev" aria-label="Previous week">‹</button>
+    <div class="mid">
+      <div class="pd" id="payday"></div>
+      <div class="rg" id="range"></div>
+    </div>
+    <button class="btn" id="next" aria-label="Next week">›</button>
+  </div>
+
+  <div class="hero">
+    <div class="stat due"><div class="t">Still owed this Friday</div><div class="v" id="hOwe">$0.00</div></div>
+    <div class="stat"><div class="t">Streams this week</div><div class="v" id="hStreams">0</div></div>
+    <div class="stat"><div class="t">BMB's net this week</div><div class="v" id="hBmb">$0.00</div></div>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = n => (n < 0 ? '−$' : '$') + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const r2 = n => Math.round(n * 100) / 100;
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  // Dates are handled as plain YYYY-MM-DD strings (UTC math) so timezones never shift a day.
+  const toD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y, m-1, d)); };
+  const toS = d => d.toISOString().slice(0,10);
+  const add = (s, n) => { const d = toD(s); d.setUTCDate(d.getUTCDate() + n); return toS(d); };
+  const pretty = (s, withDow) => { const d = toD(s); return (withDow ? DOW[d.getUTCDay()] + ' ' : '') + MON[d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+
+  // Pay week: streams Friday → Thursday are paid the following Friday.
+  const paydayFor = s => { const w = toD(s).getUTCDay(); return add(s, ((5 - w + 7) % 7) || 7); };
+  const todayET = () => new Date().toLocaleDateString('en-CA', {timeZone:'America/New_York'});
+  const defaultPayday = () => { const t = todayET(); return toD(t).getUTCDay() === 5 ? t : paydayFor(t); };
+
+  let pw = '';
+  try { pw = localStorage.getItem('bmb_code') || ''; } catch(e){}
+  let data = { submissions: [], paid: {} };
+  let week = defaultPayday();
+  const open = new Set();
+
+  async function api(method, body){
+    const res = await fetch('/api/payouts', {
+      method,
+      headers: { 'x-access-code': pw.trim(), ...(body ? {'content-type':'application/json'} : {}) },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(out.error || ('Error ' + res.status)); e.status = res.status; throw e; }
+    return out;
+  }
+
+  async function load(){
+    $('#refresh').textContent = '↻ Loading…';
+    try {
+      data = await api('GET');
+      $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+      try { localStorage.setItem('bmb_code', pw); } catch(e){}
+      render();
+    } catch(err){
+      $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+      $('#loginErr').textContent = err.message;
+      if (err.status === 401) { try { localStorage.removeItem('bmb_code'); } catch(e){} }
+    } finally {
+      $('#refresh').textContent = '↻ Refresh';
+    }
+  }
+
+  // Group submissions → { payday: { email: {name,email,streams:[],owed} } }
+  function groupAll(){
+    const weeks = {};
+    for (const s of data.submissions){
+      const pd = paydayFor(s.date);
+      const w = weeks[pd] ||= {};
+      const g = w[s.email] ||= { name: s.name, email: s.email, streams: [], owed: 0, profit: 0 };
+      g.streams.push(s); g.owed = r2(g.owed + s.share); g.profit = r2(g.profit + s.profit);
+    }
+    for (const w of Object.values(weeks)) for (const g of Object.values(w)) g.streams.sort((a,b) => a.date.localeCompare(b.date));
+    return weeks;
+  }
+  const paidRec = (pd, email) => data.paid[pd + '|' + email];
+  const remaining = (pd, g) => { const p = paidRec(pd, g.email); return r2(g.owed - (p ? p.amount : 0)); };
+
+  function render(){
+    const weeks = groupAll();
+    const today = todayET();
+
+    // Backlog: unpaid balances from paydays before the one being viewed... and already past
+    let backAmt = 0, backWeeks = new Set();
+    for (const [pd, w] of Object.entries(weeks)){
+      if (pd >= defaultPayday()) continue;
+      for (const g of Object.values(w)){ const r = remaining(pd, g); if (r > 0.004){ backAmt += r; backWeeks.add(pd); } }
+    }
+    const bl = $('#backlog');
+    if (backAmt > 0){
+      const oldest = [...backWeeks].sort()[0];
+      bl.innerHTML = `⚠ <span><b>${fmt(r2(backAmt))}</b> still unpaid from ${backWeeks.size} past payday${backWeeks.size>1?'s':''}.</span> <button class="btn" id="jump">Go to ${pretty(oldest)}</button>`;
+      bl.classList.remove('hidden');
+      $('#jump').onclick = () => { week = oldest; render(); };
+    } else bl.classList.add('hidden');
+
+    // Header
+    $('#payday').textContent = 'Payday ' + pretty(week, true) + (week === defaultPayday() ? ' (next)' : '');
+    $('#range').textContent = 'Streams ' + pretty(add(week,-7), true) + ' – ' + pretty(add(week,-1), true);
+
+    const w = Object.values(weeks[week] || {}).sort((a,b) => b.owed - a.owed || a.name.localeCompare(b.name));
+    let owe = 0, count = 0, bmb = 0;
+    for (const g of w){ owe += Math.max(0, remaining(week, g)); count += g.streams.length; bmb += g.profit - g.owed; }
+    $('#hOwe').textContent = fmt(r2(owe));
+    $('#hStreams').textContent = count;
+    $('#hBmb').textContent = fmt(r2(bmb));
+    $('#hBmb').className = 'v ' + (bmb < 0 ? 'neg' : '');
+
+    if (!w.length){
+      $('#list').innerHTML = `<div class="empty">No stream reports for this pay week.</div>`;
+      return;
+    }
+
+    $('#list').innerHTML = w.map(g => {
+      const p = paidRec(week, g.email);
+      const rem = remaining(week, g);
+      const fullyPaid = p && rem <= 0.004;
+      const key = week + '|' + g.email;
+      const rows = g.streams.map(s => `
+        <tr>
+          <td>${pretty(s.date, true)}${s.notes ? `<div class="prods">${esc(s.notes)}</div>` : ''}
+              ${s.products ? `<div class="prods">${esc(s.products)}</div>` : ''}
+              ${s.screenshot ? `<div><a href="${esc(s.screenshot)}" target="_blank" rel="noopener">Payout screenshot</a></div>` : ''}</td>
+          <td class="n hide-sm">${fmt(s.revenue)}</td>
+          <td class="n hide-sm">${fmt(-s.cost)}</td>
+          <td class="n ${s.profit < 0 ? 'neg' : ''}">${fmt(s.profit)}</td>
+          <td class="n"><b>${fmt(s.share)}</b></td>
+        </tr>`).join('');
+      let status;
+      if (fullyPaid) status = `<span class="paidtag">✓ Paid ${fmt(p.amount)} on ${pretty(p.paidAt.slice(0,10))}</span> <button class="btn ghost" data-act="unpaid" data-email="${esc(g.email)}">Undo</button>`;
+      else if (p) status = `<span class="neg">Paid ${fmt(p.amount)} — ${fmt(rem)} more came in after</span> <button class="btn gold" data-act="paid" data-email="${esc(g.email)}">Mark ${fmt(g.owed)} paid</button>`;
+      else if (g.owed <= 0) status = `<span class="paidtag" style="color:var(--muted)">Nothing owed: BMB covers the ${fmt(-g.profit).replace('−','')} loss</span>`;
+      else status = `<button class="btn gold" data-act="paid" data-email="${esc(g.email)}">Mark ${fmt(g.owed)} paid</button>`;
+      return `
+      <div class="s ${fullyPaid ? 'paid' : ''} ${open.has(key) ? 'open' : ''}" data-key="${esc(key)}">
+        <div class="shead">
+          <div><div class="nm">${esc(g.name)}</div><div class="em">${esc(g.email)}</div></div>
+          <div class="meta">${g.streams.length} stream${g.streams.length>1?'s':''}<br>profit ${fmt(g.profit)}</div>
+          <div class="owe">${fmt(fullyPaid ? 0 : Math.max(0, rem))}<div class="em" style="text-align:right">${fullyPaid ? 'paid' : 'owed'} · details ▾</div></div>
+        </div>
+        <div class="actions">${status}</div>
+        <div class="detail">
+          <table>
+            <thead><tr><th>Stream</th><th class="n hide-sm">Revenue</th><th class="n hide-sm">Cost</th><th class="n">Profit</th><th class="n">Their 50%</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Wire up
+    $('#list').querySelectorAll('.shead').forEach(h => h.onclick = () => {
+      const card = h.parentElement, k = card.dataset.key;
+      card.classList.toggle('open'); card.classList.contains('open') ? open.add(k) : open.delete(k);
+    });
+    $('#list').querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
+      const g = (weeks[week] || {})[b.dataset.email];
+      if (!g) return;
+      const act = b.dataset.act;
+      b.disabled = true; b.textContent = 'Saving…';
+      try {
+        await api('POST', { action: act, week, email: g.email, name: g.name, amount: g.owed, streams: g.streams.length });
+        if (act === 'paid') data.paid[week + '|' + g.email] = { amount: g.owed, streams: g.streams.length, paidAt: new Date().toISOString() };
+        else delete data.paid[week + '|' + g.email];
+        render();
+      } catch(err){ alertBox(err.message); render(); }
+    });
+  }
+
+  function alertBox(m){ const bl = $('#backlog'); bl.textContent = '⚠ ' + m; bl.classList.remove('hidden'); }
+
+  $('#prev').onclick = () => { week = add(week, -7); render(); };
+  $('#next').onclick = () => { week = add(week, 7); render(); };
+  $('#refresh').onclick = load;
+  $('#logout').onclick = () => { try { localStorage.removeItem('bmb_code'); } catch(e){} location.reload(); };
+  $('#loginForm').onsubmit = e => { e.preventDefault(); pw = $('#pw').value; $('#loginErr').textContent = ''; load(); };
+
+  if (pw) load();
+})();
+</script>
+</body>
+</html>
